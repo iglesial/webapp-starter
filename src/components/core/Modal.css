@@ -8,8 +8,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  animation: fadeIn 0.2s ease;
+  z-index: var(--z-modal);
+  animation: fadeIn var(--dur-base) ease;
 }
 
 .modal-content {
@@ -19,7 +19,7 @@
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.3s ease-out;
+  animation: slideUp 250ms var(--ease-out);
 }
 
 /* The box itself takes focus only when it holds no control; the ring belongs on
@@ -75,12 +75,16 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
-  transition: all 0.2s ease;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
 }
 
-.modal-close:hover {
-  background: var(--bg-main);
-  color: var(--text-main);
+@media (hover: hover) and (pointer: fine) {
+  .modal-close:hover {
+    background: var(--bg-main);
+    color: var(--text-main);
+  }
 }
 
 /* Body */

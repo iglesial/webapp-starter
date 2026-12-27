@@ -4,3 +4,13 @@
   min-height: 100svh;
   width: 100%;
 }
+
+/* Every page fills the shell up to --content-width, centred. :where() keeps
+   this at zero specificity, so a page's own width, max-width or margin wins.
+   min-width: 0 lets a page be narrower than its widest table or word. */
+:where(.app-shell > *) {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--content-width);
+  margin-inline: auto;
+}

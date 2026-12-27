@@ -2,7 +2,9 @@
    is a flex column with min-height: 100svh. */
 .site-footer {
   margin-top: auto;
-  padding: 2rem 1.5rem;
+  max-width: none;
+  /* Edge to edge, with its content lined up with the page above. */
+  padding: 2rem max(1.5rem, calc(50% - var(--content-width) / 2 + 1.5rem));
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -28,14 +30,9 @@
   text-decoration: none;
 }
 
-.site-footer-link:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-
-/* Hidden during an active exam: the exam takes the whole viewport in
-   fullscreen, and a footer under it is noise the candidate cannot use. */
-.exam-page-active ~ .site-footer,
-body:fullscreen .site-footer {
-  display: none;
+@media (hover: hover) and (pointer: fine) {
+  .site-footer-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
 }

@@ -17,7 +17,6 @@
   opacity: 0;
   pointer-events: none;
   overflow-y: auto;
-  box-sizing: border-box;
   padding: 48px 64px 120px;
   display: flex;
   flex-direction: column;
@@ -54,9 +53,14 @@
   transition: opacity 0.25s ease;
 }
 
-.slide-deck-nav:hover,
 .slide-deck-nav:focus-within {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slide-deck-nav:hover {
+    opacity: 1;
+  }
 }
 
 .slide-deck-arrow {
@@ -73,13 +77,15 @@
   line-height: 1;
   cursor: pointer;
   transition:
-    background 0.2s ease,
+    background-color 0.2s ease,
     color 0.2s ease;
 }
 
-.slide-deck-arrow:hover:not(:disabled) {
-  background: var(--accent-bg);
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .slide-deck-arrow:hover:not(:disabled) {
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
 }
 
 .slide-deck-arrow:disabled {
@@ -102,12 +108,14 @@
   background: var(--border);
   cursor: pointer;
   transition:
-    background 0.2s ease,
+    background-color 0.2s ease,
     transform 0.2s ease;
 }
 
-.slide-deck-dot:hover {
-  transform: scale(1.3);
+@media (hover: hover) and (pointer: fine) {
+  .slide-deck-dot:hover {
+    transform: scale(1.3);
+  }
 }
 
 .slide-deck-dot.is-active {

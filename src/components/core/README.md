@@ -242,4 +242,10 @@ with overrides under `prefers-color-scheme: dark`). Reference tokens rather than
 raw colours, and define a token before using it: an undefined `var(--x)` fails
 silently and paints nothing. `src/designTokens.test.ts` fails the build on any
 token used without a fallback that is never defined, and on a status token
-(`--success`, `--warning`, `--danger`, `--track`) missing from either theme.
+(`--success`, `--warning`, `--danger`, `--info`, `--track`) missing from either
+theme.
+
+`Alert` and `Badge` mix their background, border and text from one tone, so a new
+variant only sets `--alert-tone` or `--badge-tone`. The rules every stylesheet
+follows (hover, transitions, focus, motion) are in `CLAUDE.md`, under
+Conventions.

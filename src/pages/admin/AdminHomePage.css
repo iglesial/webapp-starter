@@ -1,5 +1,5 @@
 .admin-home-page {
-  max-width: 800px;
+  max-width: calc(800px + 3rem);
   margin: 0 auto;
   padding: 2rem 1.5rem;
 }
@@ -36,10 +36,4 @@
   color: var(--text);
   margin: 0;
   line-height: 1.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .admin-home-link .card {
-    transition: none;
-  }
 }

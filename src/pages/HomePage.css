@@ -1,24 +1,7 @@
+/* Edge to edge, so the hero is too. */
 .home-page {
   flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-.home-page .hero {
-  background: linear-gradient(135deg, var(--bg) 0%, var(--accent-bg) 100%);
-}
-
-.home-page .hero::before {
-  background:
-    radial-gradient(circle at 20% 40%, var(--accent-bg) 0%, transparent 55%),
-    radial-gradient(circle at 80% 60%, var(--accent-bg) 0%, transparent 55%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-page *,
-  .home-page *::before,
-  .home-page *::after {
-    transition: none !important;
-    animation: none !important;
-  }
+  max-width: none;
 }

@@ -163,7 +163,7 @@ export function Navbar() {
               {/* A link styled as a button, not a <Button> inside a <Link>: a
                   button nested in an anchor is invalid HTML and is announced
                   as two controls. */}
-              <Link to="/signup" className="navbar-cta btn btn-primary btn-small">
+              <Link to="/signup" className="btn btn-primary btn-small">
                 {t('nav.signUp')}
               </Link>
             </>

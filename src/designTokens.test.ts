@@ -60,7 +60,7 @@ describe('design tokens', () => {
   // separately is what closes that gap.
   const root = cssSources['./index.css'];
   const darkStart = root?.indexOf('prefers-color-scheme: dark') ?? -1;
-  const STATUS_TOKENS = ['--success', '--warning', '--danger', '--track'];
+  const STATUS_TOKENS = ['--success', '--warning', '--danger', '--info', '--track'];
 
   it('defines every status and surface token for the default light theme', () => {
     expect(darkStart).toBeGreaterThan(0);
@@ -152,6 +152,8 @@ describe('filled-control contrast', () => {
     ['--primary-hover', '--on-primary'],
     ['--danger', '--on-danger'],
     ['--danger-hover', '--on-danger'],
+    ['--success', '--on-success'],
+    ['--warning', '--on-warning'],
   ] as const;
 
   for (const [name, block] of Object.entries(themes)) {
@@ -161,4 +163,136 @@ describe('filled-control contrast', () => {
       });
     }
   }
+
+  // Alert and Badge mix their colours from one tone and the theme's surface and
+  // text. The percentages are read from the stylesheets, so a paler text or a
+  // stronger tint is checked too.
+  /** `color-mix(in srgb, a p%, b)` for two opaque colours. */
+  function mix(a: string, percent: number, b: string): string {
+    const channel = (i: number) => {
+      const [x, y] = [a, b].map((c) => parseInt(c.slice(i, i + 2), 16));
+      return Math.round((x * percent + y * (100 - percent)) / 100)
+        .toString(16)
+        .padStart(2, '0');
+    };
+    return `#${[1, 3, 5].map(channel).join('')}`;
+  }
+
+  for (const component of ['Alert', 'Badge']) {
+    const source = cssSources[`./components/core/${component}.css`];
+    const percent = (property: string, into: string) => {
+      const mixed = `color-mix(in srgb, var(--${component.toLowerCase()}-tone) `;
+      const line = source
+        .split('\n')
+        .map((l) => l.trim())
+        .find((l) => l.startsWith(`${property}: ${mixed}`) && l.endsWith(`%, var(${into}));`));
+      if (!line) throw new Error(`${component}.css no longer mixes its ${property} into ${into}`);
+      return parseInt(line.slice(`${property}: ${mixed}`.length), 10);
+    };
+
+    for (const [name, block] of Object.entries(themes)) {
+      for (const token of ['--success', '--warning', '--danger', '--info']) {
+        it(`${component} text in ${token} clears WCAG AA in the ${name} theme`, () => {
+          // The light theme's --bg-card is an alias of --bg.
+          const surface = hex(block, name === 'light' ? '--bg' : '--bg-card');
+          const background = mix(hex(block, token), percent('background', '--bg-card'), surface);
+          const text = mix(hex(block, token), percent('color', '--text-h'), hex(block, '--text-h'));
+          expect(contrast(background, text)).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+    }
+  }
+});
+
+// Rules that hold for every stylesheet. Each is easy to break in one component,
+// and nothing else would notice: jsdom applies no CSS.
+describe('stylesheet rules', () => {
+  const css = Object.entries(cssSources).map(
+    ([file, source]) => [file, source.replace(/\/\*[\s\S]*?\*\//g, '')] as const,
+  );
+  const FINE_POINTER = /^@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)$/;
+
+  /** Every rule whose selector has a :hover, with the at-rules around it. */
+  function hoverRules(source: string): { selector: string; within: string[] }[] {
+    const found: { selector: string; within: string[] }[] = [];
+    const stack: string[] = [];
+    let start = 0;
+    for (let i = 0; i < source.length; i += 1) {
+      if (!'{};'.includes(source[i])) continue;
+      if (source[i] === '{') stack.push(source.slice(start, i).trim());
+      if (source[i] === '}') {
+        const selector = stack.pop() ?? '';
+        if (selector.includes(':hover') && !selector.startsWith('@')) {
+          found.push({ selector, within: [...stack] });
+        }
+      }
+      start = i + 1;
+    }
+    return found;
+  }
+
+  it('close every rule they open', () => {
+    // CSS nesting makes an unclosed rule legal: everything after it nests
+    // inside it and silently matches nothing.
+    const unbalanced = css.filter(([, source]) => {
+      const code = source.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '');
+      let depth = 0;
+      for (const char of code) {
+        if (char === '{') depth += 1;
+        if (char === '}') depth -= 1;
+        if (depth < 0) return true;
+      }
+      return depth !== 0;
+    });
+    expect(unbalanced.map(([file]) => file)).toEqual([]);
+  });
+
+  it('never transition `all`: each transition names what it animates', () => {
+    const offenders = css.filter(([, source]) =>
+      /transition(-property)?\s*:[^;{}]*\ball\b/.test(source),
+    );
+    expect(offenders.map(([file]) => file)).toEqual([]);
+  });
+
+  it('hover only under a mouse, so a tap leaves no hover behind', () => {
+    const hovers = css.flatMap(([file, source]) =>
+      hoverRules(source).map((rule) => ({ file, ...rule })),
+    );
+    // It finds them: otherwise the check below would pass with nothing to check.
+    expect(hovers.length).toBeGreaterThan(10);
+    expect(
+      hovers
+        .filter(({ within }) => !within.some((at) => FINE_POINTER.test(at)))
+        .map(({ file, selector }) => `${file}: ${selector}`),
+    ).toEqual([]);
+  });
+
+  it('leave the shared tokens to index.css', () => {
+    // A page that redefines --primary or --danger pins one value for both
+    // themes: the auth pages had the light theme's red on a dark background.
+    const tokens = (source: string) =>
+      [...source.matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name);
+    const shared = new Set(
+      css.filter(([file]) => file === './index.css').flatMap(([, source]) => tokens(source)),
+    );
+    expect(shared.has('--primary')).toBe(true);
+    const redefined = css
+      .filter(([file]) => file !== './index.css')
+      .flatMap(([file, source]) =>
+        tokens(source)
+          .filter((name) => shared.has(name))
+          .map((name) => `${name} in ${file}`),
+      );
+    expect(redefined).toEqual([]);
+  });
+
+  it('leave box-sizing to the global reset', () => {
+    const local = css.filter(
+      ([file, source]) => file !== './index.css' && /box-sizing\s*:/.test(source),
+    );
+    expect(local.map(([file]) => file)).toEqual([]);
+    expect(cssSources['./index.css']).toMatch(
+      /\*,\s*\*::before,\s*\*::after\s*\{\s*box-sizing: border-box;/,
+    );
+  });
 });

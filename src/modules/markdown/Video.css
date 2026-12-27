@@ -39,9 +39,16 @@
   text-align: center;
 }
 
-.md-video-facade:hover .md-video-play,
-.md-video-facade:focus-visible .md-video-play {
-  transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+  .md-video-facade:hover .md-video-play {
+    transform: scale(1.1);
+  }
+}
+
+/* Drawn inwards: the frame clips anything outside its rounded corners. */
+.md-video-facade:focus-visible {
+  outline-color: var(--md-video-fg);
+  outline-offset: -4px;
 }
 
 .md-video-play {
@@ -52,7 +59,7 @@
   display: grid;
   place-items: center;
   background: rgba(255, 255, 255, 0.15);
-  transition: transform 150ms ease;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .md-video-label {

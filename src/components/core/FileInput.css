@@ -19,19 +19,25 @@
 .file-input-label {
   display: inline-block;
   background: transparent;
-  border: 1px solid var(--border, #e5e5e5);
-  color: var(--text-h, #0a0a0a);
+  border: 1px solid var(--border);
+  color: var(--text-h);
   font-weight: 600;
   padding: 0.5rem 1rem;
-  border-radius: var(--radius, 8px);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
-.file-input-label:hover,
+@media (hover: hover) and (pointer: fine) {
+  .file-input-label:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
 /* The hidden input takes focus, so the ring has to be drawn on the label. */
 .file-input-native:focus-visible + .file-input-label {
-  border-color: var(--accent, #f26522);
-  color: var(--accent, #f26522);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .file-input-native:disabled + .file-input-label {
@@ -40,6 +46,6 @@
 }
 
 .file-input-hint {
-  color: var(--text, #555);
+  color: var(--text);
   font-size: 0.9375rem;
 }

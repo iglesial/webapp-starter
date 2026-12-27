@@ -50,6 +50,26 @@ From ai-upskill `origin/dev` (`b4a3420..140b567`) and saisystems-frontend `dev` 
 | `fadeIn` | ai-upskill `ccf7f8b` | Adds a test that every animation has its `@keyframes`. Motion tokens are #13. |
 | French no-break spaces | ai-upskill `1d1b9db` | Catalogs, test and test helpers. The course build script dropped. |
 
+### #13: CSS baseline
+
+From ai-upskill unless said otherwise.
+
+| Template location | From | How it changed |
+|---|---|---|
+| Global `border-box` reset | `35992e6` | Same. Fixed widths that relied on `content-box` were adjusted to keep their size. |
+| `AppShell.css`, full-width navbar and footer | `6a416c8`, `4c1d7e5` | No `container-type` on `body`: older browsers then position fixed elements (dialogs, toasts) against the body instead of the window. The shell is full width and each page is capped instead. |
+| Focus ring | `cd979d6` | Same. Text fields keep a transparent outline for high-contrast mode. |
+| Reduced motion | `2e74d62` | Same approach, for the animations this template has. |
+| Hover only with a mouse | `6ea1550` | Same. |
+| Motion tokens, button press, entrances | `ccf7f8b` | Same. |
+| `--info`, `--ring`, `Alert`, `Badge`, `Hero` colours | `f47c841` | Adds `--on-success` and `--on-warning` for the `ProgressBar` label. The auth and profile pages lose their copies of the shared tokens and buttons. |
+| Heading and button line wrapping | `f792b29` | Adds a line height for `h1`, whose wrapped lines overlapped. |
+| Touch targets | `90b14d7` | `LocaleToggle` and the `Alert` close button. |
+| Radii | `1b90774` | Same scale. Slide decks keep their own look. |
+| "Stylesheet rules" in `designTokens.test.ts` | saisystems-frontend `92783b74`, `28081ac6` | The hover rule covers every stylesheet, not only the core components. Adds checks for redefined tokens, local `box-sizing`, and `Alert` and `Badge` contrast. |
+
+CSS left over from ai-upskill's exam, wallet and token shop was removed.
+
 ## Deliberately not ported
 
 - **The course domain:** exam, proctoring (AutoProctor), learn and lessons, tracks, dashboard, questions and CSV import, certificates, beta access, retention rules, and the `scripts/build-*` tooling.

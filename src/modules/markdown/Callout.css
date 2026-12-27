@@ -31,5 +31,5 @@
 
 .md-callout-warning {
   border-left-color: var(--danger);
-  background: rgba(239, 68, 68, 0.08);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
 }

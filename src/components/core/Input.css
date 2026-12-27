@@ -12,18 +12,22 @@
   font-size: 1rem;
   font-family: inherit;
   color: var(--text-main);
-  background: var(--bg-card);
-  transition: all 0.2s ease;
+  /* Not --bg-card: a field would vanish into the card it sits on in dark mode. */
+  background: var(--bg-main);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
 }
 
+/* The outline is transparent rather than none: high-contrast mode drops the
+   shadow and paints the outline instead. */
 .input:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 .input:disabled {
-  background: var(--bg-main);
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -39,7 +43,7 @@
 
 .input-error:focus {
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  box-shadow: 0 0 0 3px var(--ring-danger);
 }
 
 .input-error-message {

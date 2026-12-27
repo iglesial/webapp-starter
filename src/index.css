@@ -1,3 +1,11 @@
+/* Widths include padding and borders everywhere, so `width: 100%` plus padding
+   fits its container. Don't add a local `box-sizing`. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -25,7 +33,13 @@
      `background: var(--success)` paints nothing — so designTokens.test.ts
      checks every reference. */
   --success: #16a34a;
+  --on-success: #08060d;
   --warning: #ea580c;
+  --on-warning: #08060d;
+  --info: #2563eb;
+  /* The glow around a focused field. */
+  --ring: color-mix(in srgb, var(--accent) 35%, transparent);
+  --ring-danger: color-mix(in srgb, var(--danger) 30%, transparent);
   /* The neutral groove behind a progress fill or a switch. Not --bg-main:
      that is white, so the empty part of a bar vanished on a white card. */
   --track: #e8e8ed;
@@ -33,12 +47,25 @@
   --bg-card: var(--bg);
   --text-main: var(--text-h);
   --text-sub: var(--text);
-  --radius: 8px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  /* Corners: controls, cards, large panels, pills. */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-md: var(--radius);
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
   --shadow-sm: rgba(0, 0, 0, 0.08) 0 2px 4px;
   --shadow-md: rgba(0, 0, 0, 0.12) 0 8px 20px -4px;
   --shadow-lg: rgba(0, 0, 0, 0.18) 0 16px 40px -8px;
+
+  /* The widest a page gets, and where the navbar and footer content line up. */
+  --content-width: 1126px;
+
+  /* Motion. Name the properties in a transition, never `all`. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 150ms;
+  --dur-press: 160ms;
+  --dur-base: 200ms;
 
   /* z-index scale */
   --z-sticky: 10;
@@ -88,28 +115,31 @@
     /* Lifted: the light-mode values are too dark against the dark bg to
        read as status. */
     --success: #34d399;
+    --on-success: #16171d;
     --warning: #fb923c;
+    --on-warning: #16171d;
+    --info: #60a5fa;
     /* Lighter than the card it sits on, so it reads as an empty track. */
     --track: #2f2f36;
     --bg-card: #1f2028;
     --shadow-sm: rgba(0, 0, 0, 0.3) 0 2px 4px;
   }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
 }
 
+/* Full width: AppShell.css caps each page at --content-width, while the navbar
+   and footer run edge to edge. */
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
   text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
+}
+
+/* The one keyboard focus ring. A component only restyles it when the ring has
+   to sit somewhere else (Switch, FileInput) or be drawn inwards. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Keeps room for the scrollbar, so locking the page behind a dialog doesn't
@@ -129,8 +159,17 @@ h2 {
   color: var(--text-h);
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 h1 {
   font-size: 56px;
+  /* The inherited line height is a fixed length sized for body text, so the
+     lines of a wrapped title would overlap. */
+  line-height: 1.15;
   letter-spacing: -1.68px;
   margin: 32px 0;
   @media (max-width: 1024px) {
@@ -149,17 +188,14 @@ h2 {
 }
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
-code,
-.counter {
+code {
   font-family: var(--mono);
   display: inline-flex;
   border-radius: 4px;
   color: var(--text-h);
-}
-
-code {
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;
@@ -181,5 +217,26 @@ code {
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+/* Reduced motion, for the whole app: colours and opacity may still fade,
+   nothing moves. Each entrance animation has an opacity-only twin next to it,
+   so content still fades in; spinners keep turning, because they mean "working".
+   Don't add `animation: none` blankets to pages. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, opacity,
+      box-shadow !important;
+    scroll-behavior: auto !important;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+    }
   }
 }
