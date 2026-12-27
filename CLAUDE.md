@@ -56,7 +56,7 @@ src/
 └── index.css               # design tokens in :root
 ```
 
-Tests are colocated (`<Name>.test.ts(x)`); there is no top-level `tests/` directory.
+Tests are colocated (`<Name>.test.ts(x)`); there is no top-level `tests/` directory. `scripts/` holds build checks and tests about the repo itself (line endings, strict TypeScript).
 
 ## Routes
 
@@ -81,11 +81,12 @@ Every route renders inside `AppShell` (navbar + footer) via a layout route in `A
 - `npm run synth` — synthesize the Amplify backend locally, with no AWS call
 - `npx ampx sandbox` — Amplify Gen 2 sandbox (run in a second terminal when developing)
 
-**Run `npm run synth` after any change under `amplify/`.** A whole class of mistake typechecks, passes every test, and then fails the branch deploy minutes later: circular dependencies between nested stacks, a malformed `schedule` cron, an invalid policy. `synth` catches those in about a minute against nothing. CI runs it too. It passes `@aws-cdk/core:validateAgainstDefaultRules=true` on purpose: without that flag CDK reports a circular dependency as a **warning and exits 0**, so the check would pass a backend that cannot deploy.
+**Run `npm run synth` after any change under `amplify/`.** A whole class of mistake typechecks, passes every test, and then fails the branch deploy minutes later: circular dependencies between nested stacks, a malformed `schedule` cron, an invalid policy. `synth` catches those in about a minute against nothing. CI runs it too. It passes `@aws-cdk/core:validateAgainstDefaultRules=true` on purpose: without that flag CDK reports a circular dependency as a **warning and exits 0**, so the check would pass a backend that cannot deploy. It then runs `scripts/check-template-sizes.mjs`, which fails when a stack nears CloudFormation's 1 MB or 500-resource limit; CDK only warns about those too.
 
 ### Pinned dependencies — do not bump casually
 
 - `@aws-amplify/backend-cli` is pinned to **1.5.0**: newer versions pull `@aws-amplify/backend-deployer` ≥ 2, whose synth never writes `cdk.out/manifest.json`, so `ampx pipeline-deploy` fails on Amplify Hosting after synth "succeeds" (aws-amplify/amplify-backend#3271). Re-test a real branch deploy before unpinning.
+- `aws-cdk-lib` is held at **~2.273.0**: 2.274 and later write cloud-assembly schema 55, and the toolkit inside backend-cli 1.5.0 reads 54 at most, so synth and deploy fail. Unpin it together with backend-cli.
 - `@emnapi/core` / `@emnapi/runtime` are direct devDependencies only so npm records them in the lock file; without that, `npm ci` on Amplify's Linux builders fails with "Missing … from lock file".
 - `amplify.yml` uses `npm install`, not `npm ci`, for the same lock-drift reason. The strict gates run in `.github/workflows/pr-check.yml`.
 

@@ -10,12 +10,19 @@ backend:
         # builders. npm install tolerates that drift; CI's pr-check still
         # runs the strict gates.
         - npm install --cache .npm --prefer-offline
+        # If a build dies with "JavaScript heap out of memory" or exit code 134,
+        # give Node 6 GB instead of its default of about 2 GB, here and for the
+        # frontend build below. That happens once the data schema has grown; the
+        # default build compute has 8 GB. Use this line instead of the next one:
+        # - NODE_OPTIONS=--max-old-space-size=6144 npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
         - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
 frontend:
   phases:
     build:
       commands:
         - nvm use 22
+        # Out of memory? See the note above, and use this line instead:
+        # - NODE_OPTIONS=--max-old-space-size=6144 npm run build
         - npm run build
   artifacts:
     baseDirectory: dist
