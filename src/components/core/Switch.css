@@ -14,8 +14,10 @@
   white-space: nowrap;
 }
 
-.switch:hover {
-  color: var(--text-h);
+@media (hover: hover) and (pointer: fine) {
+  .switch:hover {
+    color: var(--text-h);
+  }
 }
 
 .switch[aria-checked='true'] {
@@ -27,11 +29,11 @@
   flex-shrink: 0;
   width: 2.125rem;
   height: 1.25rem;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   /* --track is the same groove colour the progress bar uses, so every "empty
      rail" in the product is one colour rather than several near-misses. */
   background: var(--track);
-  transition: background 0.15s ease;
+  transition: background-color var(--dur-fast) ease;
 }
 
 .switch[aria-checked='true'] .switch-track {
@@ -47,7 +49,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .switch[aria-checked='true'] .switch-knob {
@@ -63,11 +65,4 @@
 .switch:focus-visible .switch-track {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch-track,
-  .switch-knob {
-    transition: none;
-  }
 }

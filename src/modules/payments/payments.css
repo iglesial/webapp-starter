@@ -1,5 +1,5 @@
 .checkout-page {
-  max-width: 560px;
+  max-width: calc(560px + 3rem);
   margin: 0 auto;
   padding: 2rem 1.5rem 3rem;
   text-align: left;

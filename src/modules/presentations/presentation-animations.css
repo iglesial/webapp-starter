@@ -61,9 +61,11 @@
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
-.stagger-item:is(a, .is-hoverable):hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) and (pointer: fine) {
+  .stagger-item:is(a, .is-hoverable):hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 /* Shared "appealing card" treatment: an accent top bar + soft gradient wash,
@@ -88,12 +90,53 @@
   background: linear-gradient(90deg, var(--accent), var(--primary-hover));
 }
 
-.presentation-card:hover {
-  border-color: var(--accent-border);
+@media (hover: hover) and (pointer: fine) {
+  .presentation-card:hover {
+    border-color: var(--accent-border);
+  }
 }
 
 .presentation-card-icon {
   display: block;
   font-size: 30px;
   margin-bottom: 10px;
+}
+
+/* Reduced motion: slides, cards and words fade in place, and the logo is still. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes slideEnter {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes staggerIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes wordIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes logoPulse {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Its starting offset, which the fade no longer removes. */
+  .stagger-item {
+    transform: none;
+  }
 }

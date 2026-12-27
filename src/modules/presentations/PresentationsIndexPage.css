@@ -1,5 +1,5 @@
 .presentations-index {
-  max-width: 720px;
+  max-width: calc(720px + 48px);
   margin: 0 auto;
   padding: 64px 24px;
 }
@@ -22,13 +22,15 @@
   text-decoration: none;
   color: inherit;
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) ease;
 }
 
-.presentations-index-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) and (pointer: fine) {
+  .presentations-index-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .presentations-index-card h2 {

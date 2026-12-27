@@ -19,7 +19,7 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  max-width: min(28rem, calc(100vw - 3rem));
+  max-width: min(30rem, calc(100vw - 3rem));
   padding: 0.875rem 1rem;
 
   border-radius: var(--radius-md);
@@ -30,7 +30,7 @@
   font-size: 0.9375rem;
   line-height: 1.5;
 
-  animation: toast-in 0.2s ease-out;
+  animation: toast-in var(--dur-base) var(--ease-out);
 }
 
 .toast-success {
@@ -67,8 +67,10 @@
   border-radius: var(--radius-sm);
 }
 
-.toast-close:hover {
-  color: var(--text-h);
+@media (hover: hover) and (pointer: fine) {
+  .toast-close:hover {
+    color: var(--text-h);
+  }
 }
 
 @keyframes toast-in {
@@ -83,8 +85,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+    }
   }
 }
 

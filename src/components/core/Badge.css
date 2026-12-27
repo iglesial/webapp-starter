@@ -19,7 +19,7 @@
   font-size: 0.75rem;
 }
 
-/* Variants */
+/* Variants. Coloured ones are mixed from one tone, like Alert. */
 .badge-default {
   background: var(--bg-main);
   color: var(--text-sub);
@@ -27,25 +27,23 @@
 }
 
 .badge-success {
-  background: rgba(34, 197, 94, 0.1);
-  color: #16a34a;
-  border: 1px solid rgba(34, 197, 94, 0.2);
+  --badge-tone: var(--success);
 }
 
 .badge-warning {
-  background: rgba(249, 115, 22, 0.1);
-  color: #ea580c;
-  border: 1px solid rgba(249, 115, 22, 0.2);
+  --badge-tone: var(--warning);
 }
 
 .badge-danger {
-  background: rgba(239, 68, 68, 0.1);
-  color: #dc2626;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  --badge-tone: var(--danger);
 }
 
 .badge-info {
-  background: rgba(59, 130, 246, 0.1);
-  color: #2563eb;
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  --badge-tone: var(--info);
+}
+
+.badge:not(.badge-default) {
+  background: color-mix(in srgb, var(--badge-tone) 10%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--badge-tone) 35%, var(--bg-card));
+  color: color-mix(in srgb, var(--badge-tone) 70%, var(--text-h));
 }

@@ -50,7 +50,7 @@ src/
 ├── utils/                  # pure helpers (validation, *_ERROR_CODES, awsJson, imageValidation, imageResize)
 ├── test/                   # Vitest setup + i18n test helpers (tt/rx/rxIn)
 ├── analytics.ts            # Plausible, on only when VITE_PLAUSIBLE_DOMAIN is set
-├── designTokens.test.ts    # every var(--x) is defined; filled controls clear WCAG AA
+├── designTokens.test.ts    # tokens defined, text contrast (WCAG AA), rules every stylesheet follows
 ├── App.tsx
 ├── main.tsx
 └── index.css               # design tokens in :root
@@ -94,7 +94,10 @@ Every route renders inside `AppShell` (navbar + footer) via a layout route in `A
 - Forms are hand-rolled on `src/components/core/` (Input, FormField, Button, etc.) — do NOT pull in `@aws-amplify/ui-react` form components.
 - Tests colocated alongside sources as `*.test.ts(x)`.
 - Route guards live in `src/components/auth/` and rely on `useAuth()` for status + admin group membership.
-- **Design tokens**: colours, radii and shadows come from custom properties in `src/index.css`, overridden under `prefers-color-scheme: dark`. An undefined `var(--x)` fails silently and paints nothing, so `designTokens.test.ts` fails on any token used without a fallback that is never defined. Text on a filled control uses its `--on-*` token (`--on-primary`, `--on-danger`), never a hardcoded `white` — the test checks each pair clears 4.5:1 in both themes.
+- **Design tokens**: colours, radii and shadows come from custom properties in `src/index.css`, overridden under `prefers-color-scheme: dark`. An undefined `var(--x)` fails silently and paints nothing, so `designTokens.test.ts` fails on any token used without a fallback that is never defined. Text on a filled control uses its `--on-*` token (`--on-primary`, `--on-danger`), never a hardcoded `white` — the test checks each pair clears 4.5:1 in both themes. A page never redefines a shared token: that pins one value for both themes.
+- **Stylesheet rules** (`designTokens.test.ts` enforces the first three): put every `:hover` rule inside `@media (hover: hover) and (pointer: fine)`; name the properties in a `transition`, never `all`; no local `box-sizing`, the reset is global. The keyboard focus ring is global too, so never write `outline: none` without drawing the ring somewhere else.
+- **Motion** uses the `--dur-*` and `--ease-*` tokens. Reduced motion is handled once in `index.css`: no `animation: none` blankets. An entrance that moves something needs an opacity-only twin of its `@keyframes` under `prefers-reduced-motion: reduce`, in the same file.
+- **Page width**: `AppShell.css` caps each page at `--content-width` and centres it. A page sets its own `max-width` when it wants less, or `none` to run edge to edge like the home page.
 - **Never nest a `<Button>` inside a `<Link>`** (invalid HTML, announced as two controls). For a link that looks like a button, put the `btn btn-<variant> btn-<size>` classes on the `<Link>`.
 - **Dialogs go through `Modal`**, or `useDialogFocus` (`src/components/core/dialogFocus.ts`) for a drawer or a custom one: focus in and back, Tab kept inside, Escape, inert page. Put the safe action first; focus starts on the first field, or else the first control.
 - **A route outside `AppShell` needs its own `<PageErrorBoundary>`** (see `src/modules/presentations/routes.tsx`). Without one, a page that throws, or whose chunk is gone after a deploy, leaves a blank screen.
