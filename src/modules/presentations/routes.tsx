@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { Spinner } from '../../components/core/Spinner';
+import { PageErrorBoundary } from '../../components/errors/PageErrorBoundary';
 
 // Lazy pages: nobody who never opens a deck downloads the framework.
 // eslint-disable-next-line react-refresh/only-export-components -- not exported; lazy() wrappers
@@ -17,7 +18,10 @@ const PresentationPage = lazy(() =>
 // wrap them in <ProtectedRoute> if yours are not.
 export function presentationRoutes() {
   const page = (element: React.ReactNode) => (
-    <Suspense fallback={<Spinner size="large" />}>{element}</Suspense>
+    // Outside AppShell, so outside its error boundary too.
+    <PageErrorBoundary>
+      <Suspense fallback={<Spinner size="large" />}>{element}</Suspense>
+    </PageErrorBoundary>
   );
   return (
     <>

@@ -7,11 +7,13 @@ import { AuthProvider } from './contexts/AuthProvider';
 import { LocaleProvider } from './contexts/LocaleProvider';
 import './i18n/config';
 import { initAnalytics } from './analytics';
+import { installStaleChunkHandler } from './components/errors/staleChunk';
 import './index.css';
 import App from './App.tsx';
 
 Amplify.configure(outputs);
 initAnalytics();
+installStaleChunkHandler();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
