@@ -9,10 +9,6 @@ import './Navbar.css';
 
 const MOBILE_BREAKPOINT_QUERY = '(min-width: 1024px)';
 
-function truncate(value: string, max: number): string {
-  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
-}
-
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return ['navbar-link', isActive ? 'active' : ''].filter(Boolean).join(' ');
 }
@@ -99,6 +95,7 @@ export function Navbar() {
 
   const isAuth = auth.status === 'authenticated';
   const isAdmin = isAuth && auth.isAdmin;
+  const accountName = auth.user?.displayName || auth.user?.email || t('nav.account');
 
   return (
     <nav aria-label={t('nav.primary')} className="navbar">
@@ -142,8 +139,10 @@ export function Navbar() {
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                 </svg>
-                <span className="navbar-profile-name">
-                  {truncate(auth.user?.displayName || auth.user?.email || t('nav.account'), 20)}
+                {/* Shortened by CSS alone: slicing the string cuts an emoji
+                    in half. The title shows the whole name on hover. */}
+                <span className="navbar-profile-name" title={accountName}>
+                  {accountName}
                 </span>
               </Link>
               <Button

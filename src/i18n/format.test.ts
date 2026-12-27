@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDateTime, formatPrice } from './format';
+import { formatDateTime, formatList, formatPrice } from './format';
 
 // Intl emits a narrow no-break space (U+202F) or NBSP (U+00A0) around
 // French separators depending on the ICU version bundled with Node — assert
@@ -40,5 +40,19 @@ describe('formatDateTime', () => {
     expect(fr).toMatch(/septembre/);
     expect(en).toMatch(/September/);
     expect(fr).not.toBe(en);
+  });
+
+  it('returns an empty string for something that is not a date', () => {
+    expect(formatDateTime('not a date', 'en')).toBe('');
+    expect(formatDateTime('', 'fr')).toBe('');
+  });
+});
+
+describe('formatList', () => {
+  it('joins the way each language does', () => {
+    expect(formatList(['A', 'B', 'C'], 'en')).toMatch(/^A, B,? and C$/);
+    expect(formatList(['A', 'B', 'C'], 'fr')).toBe('A, B et C');
+    expect(formatList(['A'], 'fr')).toBe('A');
+    expect(formatList([], 'en')).toBe('');
   });
 });

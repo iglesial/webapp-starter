@@ -30,6 +30,7 @@ src/
 ├── components/
 │   ├── core/               # reusable primitives (colocated CSS + tests)
 │   ├── auth/               # ProtectedRoute, AdminOnlyRoute guards
+│   ├── errors/             # PageErrorBoundary; one reload when a lazy chunk is gone after a deploy
 │   ├── layout/             # AppShell (Navbar + Outlet + Footer), LocaleToggle
 │   └── profile/            # DeleteAccountSection
 ├── config/                 # app-level constants (AFTER_SIGN_IN_PATH)
@@ -95,6 +96,8 @@ Every route renders inside `AppShell` (navbar + footer) via a layout route in `A
 - Route guards live in `src/components/auth/` and rely on `useAuth()` for status + admin group membership.
 - **Design tokens**: colours, radii and shadows come from custom properties in `src/index.css`, overridden under `prefers-color-scheme: dark`. An undefined `var(--x)` fails silently and paints nothing, so `designTokens.test.ts` fails on any token used without a fallback that is never defined. Text on a filled control uses its `--on-*` token (`--on-primary`, `--on-danger`), never a hardcoded `white` — the test checks each pair clears 4.5:1 in both themes.
 - **Never nest a `<Button>` inside a `<Link>`** (invalid HTML, announced as two controls). For a link that looks like a button, put the `btn btn-<variant> btn-<size>` classes on the `<Link>`.
+- **Dialogs go through `Modal`**, or `useDialogFocus` (`src/components/core/dialogFocus.ts`) for a drawer or a custom one: focus in and back, Tab kept inside, Escape, inert page. Put the safe action first; focus starts on the first field, or else the first control.
+- **A route outside `AppShell` needs its own `<PageErrorBoundary>`** (see `src/modules/presentations/routes.tsx`). Without one, a page that throws, or whose chunk is gone after a deploy, leaves a blank screen.
 - **The admin back-office stays English** (`src/pages/admin/`, `src/components/admin/`): no `useTranslation()` there. It is an internal tool, and translating it doubles the catalog for no user.
 
 ## Internationalization
@@ -105,9 +108,11 @@ The app is **English by default, switchable to French**. To make French the defa
 - **Catalogs**: `src/i18n/messages/en/` is the structural source of truth, split by surface (`auth.ts`, `profile.ts`, …) and composed in `en/index.ts`; `fr/` mirrors it file for file and is typed against it, so a missing or misspelled key is a **compile error**. Add every new key to both, and a new surface to both `index.ts` files. `catalog.test.ts` also fails on an empty string or a long French entry left identical to English.
 - **Never render a raw server or thrown error.** Services return coded errors (`AuthErrorCode`, and your own `*_ERROR_CODES`) that map to catalog keys — see `src/i18n/authErrors.ts`. Map a new code set with `Record<Code, MessageKey>` so adding a code without copy is a compile error. Unexpected errors get `console.error` plus `errors.unknown`.
 - **Validation and utils stay language-agnostic** — return a reason code or a catalog key (see `displayNameErrorKey` in `src/utils/validation.ts`), never a sentence.
-- **Formatting** goes through `src/i18n/format.ts` (`Intl`): `useLocale()` gives `formatPrice`/`formatDateTime` bound to the active language. Never `toLocaleString()` with no locale, and never hand-format currency.
+- **Formatting** goes through `src/i18n/format.ts` (`Intl`): `useLocale()` gives `formatPrice`/`formatDateTime`/`formatList` bound to the active language. Never `toLocaleString()` with no locale, and never hand-format currency.
 - **Tests** query copy through `src/test/i18n.ts` (`tt`/`rx`/`rxIn`/`looseText`) so they follow the language. Do not assert `getByText(tt('x'))` as a test's only assertion — both sides read the same catalog, so it is a tautology. Assert literal strings only where the exact wording is the contract (e.g. sign-in errors that must not reveal whether an account exists). `src/test/setup.ts` pins the test language; `playwright.config.ts` pins the browser locale.
 - **French register**: vouvoiement ("vous", never "tu").
+- **French spacing**: a narrow no-break space (U+202F) before `? ! : ;`, and U+00A0 inside « ». `catalog.test.ts` fails on a plain space there.
+- **Plurals**: write `_one` and `_other` only. French also needs `_many` (round millions), which i18next does not derive; `withManyForms` fills it in.
 
 ## Backend (Amplify functions)
 

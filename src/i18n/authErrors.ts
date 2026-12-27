@@ -38,6 +38,10 @@ const AUTH_ERROR_COPY: Record<AuthCopyContext, ContextCopy> = {
       title: 'errors.auth.signIn.RATE_LIMITED_TRY_LATER.title',
       body: 'errors.auth.signIn.RATE_LIMITED_TRY_LATER.body',
     },
+    UNSUPPORTED_SIGN_IN_STEP: {
+      title: 'errors.auth.signIn.UNSUPPORTED_SIGN_IN_STEP.title',
+      body: 'errors.auth.signIn.UNSUPPORTED_SIGN_IN_STEP.body',
+    },
     default: {
       title: 'errors.auth.signIn.default.title',
       body: 'errors.auth.signIn.default.body',

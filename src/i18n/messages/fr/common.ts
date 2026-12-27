@@ -10,4 +10,12 @@ export const common = {
   loading: 'Chargement…',
   pageNotFound: 'Page introuvable.',
   comingSoon: 'Bientôt disponible.',
+  pageError: {
+    reload: 'Recharger',
+    staleTitle: 'Cette page ne s’est pas chargée.',
+    staleBody:
+      'Une nouvelle version de l’application est peut-être en ligne. Rechargez la page pour l’obtenir.',
+    title: 'Un problème est survenu sur cette page.',
+    body: 'Rechargez la page pour réessayer.',
+  },
 } as const;

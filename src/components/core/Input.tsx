@@ -1,4 +1,5 @@
 import React from 'react';
+import { useControlDescription } from './formFieldContext';
 import './Input.css';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -22,11 +23,16 @@ export const Input: React.FC<InputProps> = ({
   ]
     .filter(Boolean)
     .join(' ');
+  const { aria, ownErrorId, showOwnError } = useControlDescription(error, props);
 
   return (
     <div className="input-wrapper">
-      <input type={type} className={classes} {...props} />
-      {error && <span className="input-error-message">{error}</span>}
+      <input type={type} className={classes} {...props} {...aria} />
+      {showOwnError && (
+        <span id={ownErrorId} className="input-error-message">
+          {error}
+        </span>
+      )}
     </div>
   );
 };

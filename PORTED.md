@@ -1,4 +1,4 @@
-# What came from ai-upskill
+# What came from ai-upskill and saisystems-frontend
 
 Most of this template was ported, generalized and hardened from [ai-upskill](https://github.com/iglesial/ai-upskill), a production app built on the original version of this template. The two repositories share no git history, so changes can't be cherry-picked. This file records what came from where, so a later sync can see what changed upstream since.
 
@@ -28,6 +28,27 @@ git -C ../ai-upskill log --oneline b4a3420..dev -- \
 | #8 | `src/modules/markdown/` | `components/learn/Markdown.tsx`, `lessonDirectives.ts`, video and callout widgets | Allowlist cut to `video` and `callout`. Figure widgets dropped. |
 | #9 | `src/modules/payments/`, `amplify/modules/payments/` | `functions/payments`, `functions/stripe-webhook`, the checkout pages | Generic products priced by Stripe `lookup_key`. **Off by default** (`PAYMENTS_ENABLED`). Tracks, exams, the withdrawal waiver and partner referral dropped. |
 | #10 | `src/modules/presentations/` | `components/presentations/`, `useSlideNavigation` | Chrome moved to i18n. A deck registry added. ai-upskill's slides replaced by an example deck. |
+
+## Fixes ported later, by issue
+
+From ai-upskill `origin/dev` (`b4a3420..140b567`) and saisystems-frontend `dev` (27 December 2026), which also grew from this template.
+
+### #12: bugs and accessibility
+
+| Template location | From | How it changed |
+|---|---|---|
+| `outcomeOf` in `authService.ts` | saisystems-frontend `5a429bd` | Adds `RESET_PASSWORD`, which leads to `/forgot-password`. Any step the app has no page for gets its own message and is logged. MFA and first-password steps dropped. |
+| `src/components/errors/` | saisystems-frontend `db20431` (`staleChunk/`) | `useLeaveGuard` and its "unsaved edits" prompt dropped. The boundary also catches other render errors, which the source rethrows: here nothing above it would catch them. No automatic reload when sessionStorage is blocked. |
+| `dialogFocus.ts`, `Modal` | saisystems-frontend `1c49b5e`, ai-upskill `9d46e75` | Keys are heard on the document, for the innermost open dialog, so Escape works after focus falls to `<body>`. `alertdialog`, `returnFocusTo` and `data-autofocus` dropped. |
+| `Toast` | ai-upskill `cf5f54e` | The stack stays outside a dialog's inert page. |
+| `formFieldContext.ts` | ai-upskill `81ec407` | A control used alone links its error even without an `id`. |
+| `src/i18n/pluralForms.ts` | saisystems-frontend `7d18bf3` | Applied to French only. |
+| `formatDateTime`, `formatList`, `Spinner` | ai-upskill `d209c61`, `ac7ec27` | Same. |
+| Navbar display name | ai-upskill `0b999ab` | Navbar part only. |
+| `SafeMarkdown` tables and inline code | ai-upskill `15ce754` | Same. |
+| `WordCloud` tilt | ai-upskill `2e74d62` | `rotate` only. Reduced motion is #13. |
+| `fadeIn` | ai-upskill `ccf7f8b` | Adds a test that every animation has its `@keyframes`. Motion tokens are #13. |
+| French no-break spaces | ai-upskill `1d1b9db` | Catalogs, test and test helpers. The course build script dropped. |
 
 ## Deliberately not ported
 

@@ -51,3 +51,20 @@ describe('message catalogs', () => {
     expect(untranslated).toEqual([]);
   });
 });
+
+// French puts a space before ? ! : ; and inside « ». It must not break, or a
+// line starts with a lone "?". Type U+202F (narrow no-break space) before the
+// marks and U+00A0 (no-break space) inside the guillemets.
+describe('French punctuation spacing', () => {
+  const offenders = (pattern: RegExp) =>
+    Object.keys(flatFr).filter((key) => pattern.test(flatFr[key]));
+
+  // A plain space in these patterns matches only U+0020, not the no-break ones.
+  it('never puts a breakable space before ? ! : ;', () => {
+    expect(offenders(/\S [?!:;](?=$|\s|[»"')\]<])/m)).toEqual([]);
+  });
+
+  it('keeps « guillemets » attached to their words', () => {
+    expect(offenders(/« | »/)).toEqual([]);
+  });
+});

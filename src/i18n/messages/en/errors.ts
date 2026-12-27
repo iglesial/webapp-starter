@@ -15,6 +15,10 @@ export const errors = {
         title: 'Too many attempts.',
         body: 'Please wait a moment and try again.',
       },
+      UNSUPPORTED_SIGN_IN_STEP: {
+        title: 'This sign-in step isn’t supported yet.',
+        body: 'Your account needs an extra step, such as a verification code or a new password, that this app can’t handle yet. Please contact us.',
+      },
       default: { title: 'We could not sign you in.', body: 'Please try again.' },
     },
     signUp: {

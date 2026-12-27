@@ -35,6 +35,9 @@ export const auth = {
     title: 'Reset your password',
     subtitle: "Enter the email on your account. We'll send you a reset code.",
     submit: 'Send reset code',
+    requiredTitle: 'You need to choose a new password',
+    requiredBody:
+      'Your password has to be reset before you can sign in. Send yourself a code to continue.',
     backToSignIn: 'Back to sign in',
   },
   confirmReset: {

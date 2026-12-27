@@ -20,9 +20,9 @@ function Landed() {
   );
 }
 
-function renderPage() {
+function renderPage(state?: { email: string; resetRequired: boolean }) {
   return render(
-    <MemoryRouter initialEntries={['/forgot-password']}>
+    <MemoryRouter initialEntries={[{ pathname: '/forgot-password', state }]}>
       <Routes>
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/forgot-password/confirm" element={<Landed />} />
@@ -34,6 +34,19 @@ function renderPage() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe('ForgotPasswordPage — sent here by sign-in', () => {
+  it('says why, with the email already filled in', () => {
+    renderPage({ email: 'a@b.co', resetRequired: true });
+    expect(screen.getByRole('alert')).toHaveTextContent(rxIn('auth.forgotPassword.requiredTitle'));
+    expect(screen.getByLabelText(rxIn('auth.emailLabel'))).toHaveValue('a@b.co');
+  });
+
+  it('says nothing on an ordinary visit', () => {
+    renderPage();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
 
 describe('ForgotPasswordPage — FR-012 anti-enumeration', () => {

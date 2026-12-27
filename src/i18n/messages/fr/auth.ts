@@ -11,14 +11,14 @@ export const auth = {
     submit: 'Se connecter',
     emailVerifiedTitle: 'E-mail vérifié',
     emailVerifiedBody: 'Votre compte est prêt. Connectez-vous pour commencer.',
-    forgotPassword: 'Mot de passe oublié ?',
+    forgotPassword: 'Mot de passe oublié ?',
     createAccount: 'Créer un compte',
   },
   signUp: {
     title: 'Créez votre compte',
     subtitle: 'Choisissez un nom affiché — c’est le nom que les autres verront.',
     submit: 'Créer le compte',
-    haveAccount: 'Vous avez déjà un compte ? Connectez-vous',
+    haveAccount: 'Vous avez déjà un compte ? Connectez-vous',
     signInLink: 'Se connecter',
     resetLink: 'Réinitialiser le mot de passe',
   },
@@ -36,6 +36,9 @@ export const auth = {
     title: 'Réinitialisez votre mot de passe',
     subtitle: 'Saisissez l’e-mail de votre compte. Nous vous enverrons un code.',
     submit: 'Envoyer le code',
+    requiredTitle: 'Vous devez choisir un nouveau mot de passe',
+    requiredBody:
+      'Votre mot de passe doit être réinitialisé avant que vous puissiez vous connecter. Demandez un code pour continuer.',
     backToSignIn: 'Retour à la connexion',
   },
   confirmReset: {

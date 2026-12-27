@@ -3,6 +3,8 @@
 .markdown-body {
   line-height: 1.7;
   color: var(--text-h);
+  /* A long URL or path breaks rather than widening the page on a phone. */
+  overflow-wrap: break-word;
 }
 
 .markdown-body > :first-child {
@@ -43,9 +45,14 @@
 
 .markdown-body a {
   color: var(--accent);
+  overflow-wrap: anywhere;
 }
 
 .markdown-body code {
+  /* The global `code` rule is inline-flex, which makes each span one box that
+     cannot break. In prose, code wraps like the words around it. */
+  display: inline;
+  overflow-wrap: anywhere;
   font-family: var(--mono);
   font-size: 0.875em;
   background: var(--code-bg);
@@ -65,6 +72,7 @@
 .markdown-body pre code {
   background: none;
   padding: 0;
+  overflow-wrap: normal;
 }
 
 .markdown-body blockquote {
@@ -74,10 +82,21 @@
   color: var(--text);
 }
 
+/* Like a code sample, a table cannot shrink below its widest cell, so it
+   scrolls inside this wrapper (added in SafeMarkdown.tsx). */
+.markdown-table-scroll {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.markdown-table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .markdown-body table {
   border-collapse: collapse;
   width: 100%;
-  margin-bottom: 1rem;
 }
 
 .markdown-body th,

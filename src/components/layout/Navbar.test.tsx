@@ -101,14 +101,12 @@ describe('Navbar — authenticated variant', () => {
     expect(screen.getByRole('button', { name: rx('nav.signOut') })).toBeInTheDocument();
   });
 
-  it('truncates the profile name beyond 20 characters with an ellipsis', () => {
-    mockAuth({
-      ...aliceAuthed,
-      user: { ...aliceUser, displayName: 'A very long display name that should truncate' },
-    });
+  // The emoji sits where the old .slice(0, 19) cut, which left half of it.
+  it('keeps a long name whole, emoji included, and leaves shortening it to CSS', () => {
+    const name = 'Zoë Wiśniewska-Kow👩🏽‍💻 Kowalczyk';
+    mockAuth({ ...aliceAuthed, user: { ...aliceUser, displayName: name } });
     renderNavbar();
-    const profileLink = screen.getByRole('link', { name: /…/ });
-    expect(profileLink.textContent ?? '').toMatch(/…/);
+    expect(screen.getByTitle(name).textContent).toBe(name);
   });
 });
 

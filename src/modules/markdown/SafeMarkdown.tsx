@@ -57,6 +57,13 @@ export function SafeMarkdown({ children }: SafeMarkdownProps) {
                 </a>
               );
             },
+            // A wide table scrolls in its own box instead of widening the page
+            // on a phone. tabIndex lets a keyboard reach that box to scroll it.
+            table: ({ node: _node, ...props }) => (
+              <div className="markdown-table-scroll" tabIndex={0}>
+                <table {...props} />
+              </div>
+            ),
             // react-markdown's Components type enumerates HTML tags only, so the
             // widget elements above need this cast. It widens nothing at
             // runtime: an element renders only if remarkSafeDirectives produced

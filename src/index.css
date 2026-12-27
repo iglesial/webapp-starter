@@ -112,6 +112,12 @@
   box-sizing: border-box;
 }
 
+/* Keeps room for the scrollbar, so locking the page behind a dialog doesn't
+   shift it sideways where scrollbars take up space (Windows). */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
 }
@@ -160,7 +166,13 @@ code {
   background: var(--code-bg);
 }
 
-/* Shared animation used by Alert etc. */
+/* Shared animations used by Alert, Modal etc. */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes slideUp {
   from {
     transform: translateY(8px);

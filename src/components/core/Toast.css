@@ -1,12 +1,21 @@
-.toast {
+/* Bottom-right rather than top: the top of an admin page is where the heading
+   and the file picker are, and a toast there covers the thing the admin just
+   used. Toasts stack in this column instead of covering each other. */
+.toast-stack {
   position: fixed;
-  /* Bottom-right rather than top: the top of an admin page is where the
-     heading and the file picker are, and a toast there covers the thing the
-     admin just used. */
   right: 1.5rem;
   bottom: 1.5rem;
   z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  /* The column itself never blocks clicks on the page behind it. */
+  pointer-events: none;
+}
 
+.toast {
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   gap: 1rem;
@@ -46,8 +55,11 @@
   background: none;
   border: none;
   padding: 0;
-  width: 1.5rem;
-  height: 1.5rem;
+  /* A 32px target; the negative margins keep the glyph in place, so the toast
+     does not grow. */
+  width: 2rem;
+  height: 2rem;
+  margin: -0.25rem -0.25rem -0.25rem 0;
   font-size: 1.25rem;
   line-height: 1;
   color: var(--text);
@@ -77,10 +89,14 @@
 }
 
 @media (max-width: 480px) {
-  .toast {
+  .toast-stack {
     right: 0.75rem;
     left: 0.75rem;
     bottom: 0.75rem;
+    align-items: stretch;
+  }
+
+  .toast {
     max-width: none;
   }
 }

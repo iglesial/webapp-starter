@@ -98,7 +98,11 @@ Card container with hover effects and padding options.
 ```
 
 ### Modal
-Modal dialog with overlay and ESC key support.
+Modal dialog. While it is open, focus stays inside, the page behind is inert, and
+Escape or a click on the overlay closes it; focus then goes back to what opened
+it. Focus starts on the first field, or else the first control in the body, so
+put the safe action first ("Cancel" before "Delete"). For a drawer or a dialog of
+your own, use the same behaviour through `useDialogFocus` (`dialogFocus.ts`).
 
 **Props:**
 - `isOpen`: boolean (required)
@@ -161,7 +165,10 @@ Progress indicator with variants and label display.
 ```
 
 ### FormField
-Form field wrapper with label, validation, and helper text.
+Form field wrapper with label, validation, and helper text. An `Input`,
+`Textarea` or `Select` inside it is linked to the helper and error
+(`aria-describedby`, `aria-invalid`), so give the error to the `FormField`, not to
+both.
 
 **Props:**
 - `label`: string (required)
@@ -213,13 +220,14 @@ describe what ON means ("Raw JSON"), not what pressing does ("Show raw JSON").
 ```
 
 ### Toast
-A transient report, portalled to `document.body` and auto-dismissed (10s by
-default). Render it conditionally and clear your state in `onDismiss`.
+A transient report, portalled to a stack at the bottom right and auto-dismissed
+(10s by default). The countdown pauses while the pointer or focus is on it, or the
+tab is hidden. Render it conditionally and clear your state in `onDismiss`.
 
 **Props:**
 - `children`: ReactNode (required)
 - `variant`: 'success' | 'danger' | 'info' (default: 'success')
-- `onDismiss`: `() => void` (required — keep it stable, e.g. `useCallback`)
+- `onDismiss`: `() => void` (required)
 - `durationMs`: number (default: 10000)
 
 **Example:**

@@ -80,7 +80,9 @@ export function WordCloud({
             key={term.text}
             className={`word-cloud-term word-cloud-weight-${term.weight}`}
             style={{
-              transform: `rotate(${ROTATIONS[i % ROTATIONS.length]}deg)`,
+              // `rotate`, not `transform`: the wordIn keyframes animate transform
+              // and keep it afterwards, which hid a tilt set through transform.
+              rotate: `${ROTATIONS[i % ROTATIONS.length]}deg`,
               animationDelay: revealed ? `${revealOrder[i] * 160}ms` : undefined,
             }}
           >
