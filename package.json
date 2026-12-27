@@ -11,7 +11,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "typecheck": "tsc -b --noEmit && tsc --noEmit -p amplify/tsconfig.json",
-    "synth": "cdk synth --quiet --app \"npx tsx amplify/backend.ts\" --context amplify-backend-namespace=synthcheck --context amplify-backend-name=local --context amplify-backend-type=branch --context @aws-cdk/core:validateAgainstDefaultRules=true",
+    "synth": "cdk synth --quiet --app \"npx tsx amplify/backend.ts\" --context amplify-backend-namespace=synthcheck --context amplify-backend-name=local --context amplify-backend-type=branch --context @aws-cdk/core:validateAgainstDefaultRules=true && node scripts/check-template-sizes.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "stripe": "^22.6.2",
     "unist-util-visit": "^5.1.0"
   },
+  "//aws-cdk-lib": "Keep at ~2.273.0: later versions write cloud-assembly schema 55, which backend-cli 1.5.0 cannot read, so synth and deploy fail. See CLAUDE.md, Pinned dependencies.",
   "devDependencies": {
     "@aws-amplify/backend": "^1.24.0",
     "@aws-amplify/backend-cli": "1.5.0",
@@ -46,7 +47,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "@vitest/browser": "^4.1.9",
-    "aws-cdk-lib": "^2.260.0",
+    "aws-cdk-lib": "~2.273.0",
     "constructs": "^10.6.0",
     "esbuild": "^0.28.1",
     "eslint": "^10.5.0",

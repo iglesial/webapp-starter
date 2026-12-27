@@ -70,6 +70,18 @@ From ai-upskill unless said otherwise.
 
 CSS left over from ai-upskill's exam, wallet and token shop was removed.
 
+### #14: toolchain
+
+From saisystems-frontend.
+
+| Template location | From | How it changed |
+|---|---|---|
+| `aws-cdk-lib` pin | `ff89e8d1` | Same. |
+| `.gitattributes`, `scripts/lineEndings.test.ts` | `34c5db53`, `23bad325` | Rules for its own fixtures dropped. |
+| `scripts/tsconfigStrict.test.ts` | `e36f3c7b` | Its media project dropped. |
+| `scripts/check-template-sizes.mjs` | `77564e4e` | One report for size and resource count, with generic advice. |
+| `cdk.out` in the eslint ignores, heap note in `amplify.yml` | `dev` | The heap setting is commented out: a new project doesn't need it. |
+
 ## Deliberately not ported
 
 - **The course domain:** exam, proctoring (AutoProctor), learn and lessons, tracks, dashboard, questions and CSV import, certificates, beta access, retention rules, and the `scripts/build-*` tooling.

@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', '.claude/worktrees', '.amplify']),
+  // cdk.out holds the Lambdas bundled by a local `npm run synth`.
+  globalIgnores(['dist', '.claude/worktrees', '.amplify', 'cdk.out']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

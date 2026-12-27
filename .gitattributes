@@ -1,0 +1,21 @@
+# Text is stored and checked out with LF on every platform, whatever
+# core.autocrlf says. Source files are named explicitly: with `auto` alone, a
+# stray CR can make git take one for binary and store its CRLF as is, and every
+# later merge then conflicts on every line. scripts/lineEndings.test.ts also
+# catches a CR left inside a line, which no attribute does.
+#
+# A file whose bytes must not change (a signed fixture, say) goes at the end of
+# this list with `-text`.
+* text=auto eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
