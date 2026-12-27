@@ -29,6 +29,14 @@ describe('WordCloud', () => {
     expect(container.querySelector('.word-cloud-terms')).not.toHaveClass('is-revealed');
   });
 
+  // Through the individual `rotate` property: the reveal animates `transform`.
+  it('tilts the terms without using transform', () => {
+    render(<WordCloud terms={TERMS} />);
+    const { style } = screen.getByText('Automatisation');
+    expect(style.getPropertyValue('rotate')).toBe('-6deg');
+    expect(style.transform).toBe('');
+  });
+
   it('renders every term', () => {
     render(<WordCloud terms={TERMS} />);
     expect(screen.getByText('Automatisation')).toBeInTheDocument();

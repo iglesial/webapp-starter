@@ -83,6 +83,42 @@ describe('design tokens', () => {
   });
 });
 
+// An animation whose @keyframes don't exist fails just as silently: Modal and
+// Hero both used a `fadeIn` that was defined nowhere, and simply never faded.
+describe('animations', () => {
+  const css = Object.fromEntries(
+    Object.entries(cssSources).map(([file, source]) => [
+      file,
+      source.replace(/\/\*[\s\S]*?\*\//g, ''),
+    ]),
+  );
+  const keyframes = new Set(
+    Object.values(css).flatMap((source) =>
+      [...source.matchAll(/@keyframes\s+([\w-]+)/g)].map(([, name]) => name),
+    ),
+  );
+  const KEYWORDS =
+    /^(none|inherit|initial|unset|ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end|infinite|normal|reverse|alternate|alternate-reverse|forwards|backwards|both|running|paused|important)$/;
+
+  /** The animation names in an `animation` or `animation-name` value. */
+  function namesIn(value: string): string[] {
+    // Drop functions (var(), cubic-bezier(), calc()), innermost first.
+    let rest = value;
+    while (/[\w-]*\([^()]*\)/.test(rest)) rest = rest.replace(/[\w-]*\([^()]*\)/g, ' ');
+    return rest.split(/[\s,!]+/).filter((word) => /^[a-z_-]/i.test(word) && !KEYWORDS.test(word));
+  }
+
+  it('only use keyframes that exist', () => {
+    const used = Object.entries(css).flatMap(([file, source]) =>
+      [...source.matchAll(/[\s;{]animation(?:-name)?:\s*([^;}]+)/g)].flatMap(([, value]) =>
+        namesIn(value).map((name) => ({ name, file })),
+      ),
+    );
+    expect(used.length).toBeGreaterThan(5);
+    expect(used.filter(({ name }) => !keyframes.has(name))).toEqual([]);
+  });
+});
+
 // Filled controls put text on a coloured fill, and each theme can get that
 // pair wrong independently: white on the dark theme's lifted purple was 2.6:1.
 // Resolved per theme from index.css, so a palette change that breaks either

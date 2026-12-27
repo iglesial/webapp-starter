@@ -26,6 +26,16 @@ describe('Markdown rendering', () => {
     expect(container.querySelector('table')).toBeInTheDocument();
     expect(container.querySelectorAll('td')).toHaveLength(2);
   });
+
+  it('puts a table in its own scroll box, reachable by keyboard', () => {
+    const { container } = render(
+      <SafeMarkdown>{'| a | b |\n| --- | --- |\n| 1 | 2 |'}</SafeMarkdown>,
+    );
+
+    const box = container.querySelector('table')?.parentElement;
+    expect(box).toHaveClass('markdown-table-scroll');
+    expect(box).toHaveAttribute('tabindex', '0');
+  });
 });
 
 // These are the security contract, not stylistic preferences. They must keep
