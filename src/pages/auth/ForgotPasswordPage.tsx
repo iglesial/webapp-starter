@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '../../components/core/Alert';
 import { Button } from '../../components/core/Button';
@@ -15,7 +15,9 @@ import './ForgotPasswordPage.css';
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  // Set when sign-in sent the user here: Cognito requires a reset first.
+  const state = useLocation().state as { email?: string; resetRequired?: boolean } | null;
+  const [email, setEmail] = useState(state?.email ?? '');
   const [error, setError] = useState<AuthErrorCode | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -40,6 +42,12 @@ export function ForgotPasswordPage() {
         <h1 className="auth-page-title">{t('auth.forgotPassword.title')}</h1>
         <p className="auth-page-subtitle">{t('auth.forgotPassword.subtitle')}</p>
       </header>
+
+      {state?.resetRequired && !error && (
+        <Alert type="info" title={t('auth.forgotPassword.requiredTitle')}>
+          {t('auth.forgotPassword.requiredBody')}
+        </Alert>
+      )}
 
       {error && (
         <Alert type="danger" title={t(authErrorCopy('forgotPassword', error).title)}>

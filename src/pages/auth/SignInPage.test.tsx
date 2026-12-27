@@ -51,6 +51,7 @@ function renderPage(
           <Route path="/profile" element={<Landed />} />
           <Route path="/gameplay" element={<Landed />} />
           <Route path="/confirm" element={<Landed />} />
+          <Route path="/forgot-password" element={<Landed />} />
         </Routes>
       </MemoryRouter>
     </AuthContext.Provider>,
@@ -117,6 +118,37 @@ describe('SignInPage', () => {
     await user.type(screen.getByLabelText(rxIn('auth.passwordLabel')), 'pw');
     await user.click(screen.getByRole('button', { name: rx('auth.signIn.submit') }));
     await waitFor(() => expect(screen.getByTestId('landed')).toHaveTextContent('/confirm|a@b.co'));
+  });
+
+  it('routes to /forgot-password, email carried over, when a reset is required', async () => {
+    vi.mocked(signInWithCredentials).mockResolvedValue({
+      ok: false,
+      code: 'PASSWORD_RESET_REQUIRED',
+    });
+    renderPage();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(rxIn('auth.emailLabel')), 'a@b.co');
+    await user.type(screen.getByLabelText(rxIn('auth.passwordLabel')), 'pw');
+    await user.click(screen.getByRole('button', { name: rx('auth.signIn.submit') }));
+    await waitFor(() =>
+      expect(screen.getByTestId('landed')).toHaveTextContent('/forgot-password|a@b.co'),
+    );
+  });
+
+  // A project that turns on MFA must see why sign-in stops, not "wrong password".
+  it('says an unsupported sign-in step is unsupported', async () => {
+    vi.mocked(signInWithCredentials).mockResolvedValue({
+      ok: false,
+      code: 'UNSUPPORTED_SIGN_IN_STEP',
+    });
+    renderPage();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(rxIn('auth.emailLabel')), 'a@b.co');
+    await user.type(screen.getByLabelText(rxIn('auth.passwordLabel')), 'pw');
+    await user.click(screen.getByRole('button', { name: rx('auth.signIn.submit') }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      rxIn('errors.auth.signIn.UNSUPPORTED_SIGN_IN_STEP.title'),
+    );
   });
 
   it('redirects an already-authenticated visitor to /profile', () => {

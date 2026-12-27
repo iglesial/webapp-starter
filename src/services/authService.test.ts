@@ -11,6 +11,7 @@ import {
   signOut,
   signUp,
   updateUserAttributes,
+  type SignInOutput,
 } from 'aws-amplify/auth';
 import {
   confirmPasswordReset,
@@ -143,17 +144,50 @@ describe('signInWithCredentials — anti-enumeration (FR-009)', () => {
     if (result.ok === false) expect(result.code).toBe('INVALID_CREDENTIALS');
   });
 
-  it('maps UserNotConfirmedException to USER_NOT_CONFIRMED (distinct from invalid credentials)', async () => {
-    vi.mocked(signIn).mockRejectedValue(new AmplifyErr('UserNotConfirmedException'));
-    const result = await signInWithCredentials('a@b.co', 'x');
-    expect(result.ok).toBe(false);
-    if (result.ok === false) expect(result.code).toBe('USER_NOT_CONFIRMED');
-  });
-
   it('returns ok on success', async () => {
-    vi.mocked(signIn).mockResolvedValue({ isSignedIn: true } as any);
+    vi.mocked(signIn).mockResolvedValue({ isSignedIn: true, nextStep: { signInStep: 'DONE' } });
     const result = await signInWithCredentials('a@b.co', 'good');
     expect(result.ok).toBe(true);
+  });
+});
+
+// Amplify RESOLVES these, it does not throw: getSignInResultFromError in
+// @aws-amplify/auth (providers/cognito/utils/signInHelpers.ts) turns
+// UserNotConfirmedException and PasswordResetRequiredException into exactly
+// these outputs. Typed as SignInOutput, so a made-up shape doesn't compile.
+describe('signInWithCredentials — sign-in that needs another step', () => {
+  const stoppedAt = (nextStep: SignInOutput['nextStep']): SignInOutput => ({
+    isSignedIn: false,
+    nextStep,
+  });
+
+  it('reports CONFIRM_SIGN_UP as USER_NOT_CONFIRMED', async () => {
+    vi.mocked(signIn).mockResolvedValue(stoppedAt({ signInStep: 'CONFIRM_SIGN_UP' }));
+    expect(await signInWithCredentials('a@b.co', 'x')).toEqual({
+      ok: false,
+      code: 'USER_NOT_CONFIRMED',
+    });
+  });
+
+  it('reports RESET_PASSWORD as PASSWORD_RESET_REQUIRED', async () => {
+    vi.mocked(signIn).mockResolvedValue(stoppedAt({ signInStep: 'RESET_PASSWORD' }));
+    expect(await signInWithCredentials('a@b.co', 'x')).toEqual({
+      ok: false,
+      code: 'PASSWORD_RESET_REQUIRED',
+    });
+  });
+
+  it('never reports a step it cannot handle as a success, and logs which one', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(signIn).mockResolvedValue(
+      stoppedAt({ signInStep: 'CONFIRM_SIGN_IN_WITH_TOTP_CODE' }),
+    );
+    expect(await signInWithCredentials('a@b.co', 'x')).toEqual({
+      ok: false,
+      code: 'UNSUPPORTED_SIGN_IN_STEP',
+    });
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('CONFIRM_SIGN_IN_WITH_TOTP_CODE'));
+    log.mockRestore();
   });
 });
 

@@ -44,6 +44,10 @@ export function SignInPage() {
         navigate('/confirm', { state: { email: email.trim() } });
         return;
       }
+      if (result.code === 'PASSWORD_RESET_REQUIRED') {
+        navigate('/forgot-password', { state: { email: email.trim(), resetRequired: true } });
+        return;
+      }
       setTopError(result.code);
       return;
     }

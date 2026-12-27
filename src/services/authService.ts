@@ -9,6 +9,7 @@ import {
   signOut,
   signUp,
   updateUserAttributes,
+  type SignInOutput,
 } from 'aws-amplify/auth';
 import type { AuthErrorCode, AuthResult, AuthUser } from '../types/auth';
 import { isLocale, type Locale } from '../i18n/locale';
@@ -98,13 +99,32 @@ export async function resendConfirmationCode(email: string): Promise<AuthResult>
   }
 }
 
+// Amplify's signIn resolves in cases that read like errors: an unconfirmed
+// account and a required password reset come back as a nextStep, never as an
+// exception (getSignInResultFromError in @aws-amplify/auth's signInHelpers.ts).
+// Only DONE means signed in; ignoring the output reported every other step as
+// a success.
+function outcomeOf({ isSignedIn, nextStep }: SignInOutput): AuthResult {
+  if (isSignedIn || nextStep.signInStep === 'DONE') return { ok: true, value: undefined };
+  switch (nextStep.signInStep) {
+    case 'CONFIRM_SIGN_UP':
+      return { ok: false, code: 'USER_NOT_CONFIRMED' };
+    case 'RESET_PASSWORD':
+      return { ok: false, code: 'PASSWORD_RESET_REQUIRED' };
+    default:
+      // MFA, a temporary password, a custom challenge: turned on in Cognito,
+      // but this app has no page for it yet. Handle the step here and add one.
+      console.error(`Sign-in stopped at an unsupported step: ${nextStep.signInStep}`);
+      return { ok: false, code: 'UNSUPPORTED_SIGN_IN_STEP' };
+  }
+}
+
 export async function signInWithCredentials(
   email: string,
   password: string,
 ): Promise<AuthResult> {
   try {
-    await signIn({ username: email, password });
-    return { ok: true, value: undefined };
+    return outcomeOf(await signIn({ username: email, password }));
   } catch (err) {
     return { ok: false, ...mapError(err) };
   }
