@@ -60,7 +60,12 @@ describe('PageErrorBoundary', () => {
   it('reloads by itself when a page’s chunk is missing', async () => {
     renderPage(missingPage());
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1), SLOW);
-    expect(screen.queryByRole('button', reloadButton)).toBeNull();
+    // React reports the error while its message is going on screen, so the
+    // spinner replaces the button a moment after the reload starts.
+    await vi.waitFor(
+      () => expect(screen.queryByRole('button', reloadButton)).toBeNull(),
+      SLOW,
+    );
   }, 15_000);
 
   it('offers a Reload button when the reload did not bring the chunk back', async () => {
