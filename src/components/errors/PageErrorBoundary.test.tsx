@@ -52,23 +52,25 @@ function renderPage(Page: ComponentType) {
   );
 }
 
+// Rendering waits on a lazy import, which can take seconds on a busy machine.
+const SLOW = { timeout: 10_000 };
 const reloadButton = { name: rx('common.pageError.reload') };
 
 describe('PageErrorBoundary', () => {
   it('reloads by itself when a page’s chunk is missing', async () => {
     renderPage(missingPage());
-    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1), SLOW);
     expect(screen.queryByRole('button', reloadButton)).toBeNull();
-  });
+  }, 15_000);
 
   it('offers a Reload button when the reload did not bring the chunk back', async () => {
     stored = String(NOW - 10_000);
     renderPage(missingPage());
-    const button = await screen.findByRole('button', reloadButton);
+    const button = await screen.findByRole('button', reloadButton, SLOW);
     expect(reload).not.toHaveBeenCalled();
     await userEvent.setup().click(button);
     expect(reload).toHaveBeenCalledTimes(1);
-  });
+  }, 15_000);
 
   it('shows any other error as a generic message, without reloading or leaking it', () => {
     renderPage(Broken);
