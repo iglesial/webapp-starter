@@ -1,4 +1,5 @@
 import React from 'react';
+import { FormFieldContext } from './formFieldContext';
 import './FormField.css';
 
 export interface FormFieldProps {
@@ -18,15 +19,29 @@ export const FormField: React.FC<FormFieldProps> = ({
   helper,
   children,
 }) => {
+  const helperId = `${htmlFor}-helper`;
+  const errorId = `${htmlFor}-error`;
+  const describedBy = error ? errorId : helper ? helperId : undefined;
+
   return (
-    <div className="form-field">
-      <label htmlFor={htmlFor} className="form-field-label">
-        {label}
-        {required && <span className="form-field-required">*</span>}
-      </label>
-      {children}
-      {helper && !error && <p className="form-field-helper">{helper}</p>}
-      {error && <p className="form-field-error">{error}</p>}
-    </div>
+    <FormFieldContext.Provider value={{ describedBy, invalid: Boolean(error) }}>
+      <div className="form-field">
+        <label htmlFor={htmlFor} className="form-field-label">
+          {label}
+          {required && <span className="form-field-required">*</span>}
+        </label>
+        {children}
+        {helper && !error && (
+          <p id={helperId} className="form-field-helper">
+            {helper}
+          </p>
+        )}
+        {error && (
+          <p id={errorId} className="form-field-error">
+            {error}
+          </p>
+        )}
+      </div>
+    </FormFieldContext.Provider>
   );
 };

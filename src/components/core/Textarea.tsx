@@ -1,4 +1,5 @@
 import React from 'react';
+import { useControlDescription } from './formFieldContext';
 import './Textarea.css';
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -20,11 +21,16 @@ export const Textarea: React.FC<TextareaProps> = ({
   ]
     .filter(Boolean)
     .join(' ');
+  const { aria, ownErrorId, showOwnError } = useControlDescription(error, props);
 
   return (
     <div className="textarea-wrapper">
-      <textarea className={classes} {...props} />
-      {error && <span className="textarea-error-message">{error}</span>}
+      <textarea className={classes} {...props} {...aria} />
+      {showOwnError && (
+        <span id={ownErrorId} className="textarea-error-message">
+          {error}
+        </span>
+      )}
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useControlDescription } from './formFieldContext';
 import './Select.css';
 
 export interface SelectOption {
@@ -32,10 +33,11 @@ export const Select: React.FC<SelectProps> = ({
   ]
     .filter(Boolean)
     .join(' ');
+  const { aria, ownErrorId, showOwnError } = useControlDescription(error, props);
 
   return (
     <div className="select-wrapper">
-      <select className={classes} {...props}>
+      <select className={classes} {...props} {...aria}>
         {placeholder && (
           <option value="" disabled>
             {placeholder}
@@ -47,7 +49,11 @@ export const Select: React.FC<SelectProps> = ({
           </option>
         ))}
       </select>
-      {error && <span className="select-error-message">{error}</span>}
+      {showOwnError && (
+        <span id={ownErrorId} className="select-error-message">
+          {error}
+        </span>
+      )}
     </div>
   );
 };
