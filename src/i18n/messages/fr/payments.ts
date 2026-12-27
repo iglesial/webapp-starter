@@ -17,7 +17,7 @@ export const payments = {
     title: 'Merci',
     activating: 'Paiement reçu — activation de votre achat…',
     done: 'Votre achat est actif.',
-    slow: 'Votre paiement est bien passé, mais l’activation prend plus de temps que d’habitude. Elle apparaîtra d’elle-même sous peu ; si ce n’est pas le cas d’ici quelques minutes, contactez-nous.',
+    slow: 'Votre paiement est bien passé, mais l’activation prend plus de temps que d’habitude. Elle apparaîtra d’elle-même sous peu ; si ce n’est pas le cas d’ici quelques minutes, contactez-nous.',
     continue: 'Continuer',
   },
   errors: {
@@ -35,6 +35,6 @@ export const payments = {
     retentionValue:
       'Aussi longtemps que la loi l’exige (comptabilité et litiges), y compris après la suppression du compte',
     processor: 'Traitement des paiements',
-    accountKept: 'Conservée : la preuve de vos achats, comme la loi l’exige.',
+    accountKept: 'Conservée : la preuve de vos achats, comme la loi l’exige.',
   },
 } as const;

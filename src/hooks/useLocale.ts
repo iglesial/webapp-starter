@@ -1,7 +1,7 @@
 import { useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LocaleContext } from '../contexts/LocaleContext';
-import { formatDateTime, formatPrice } from '../i18n/format';
+import { formatDateTime, formatList, formatPrice } from '../i18n/format';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '../i18n/locale';
 
 interface UseLocale {
@@ -11,6 +11,7 @@ interface UseLocale {
   // Formatters pre-bound to the active locale.
   formatPrice: (cents: number, currency?: string) => string;
   formatDateTime: (iso: string) => string;
+  formatList: (items: string[]) => string;
 }
 
 export function useLocale(): UseLocale {
@@ -27,6 +28,7 @@ export function useLocale(): UseLocale {
       saveState,
       formatPrice: (cents: number, currency?: string) => formatPrice(cents, locale, currency),
       formatDateTime: (iso: string) => formatDateTime(iso, locale),
+      formatList: (items: string[]) => formatList(items, locale),
     }),
     [locale, setLocale, saveState],
   );

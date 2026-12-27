@@ -20,9 +20,21 @@ export function formatPrice(
   }).format(cents / 100);
 }
 
+// '' for a string that isn't a date: Intl throws a RangeError on one, which
+// would take down the whole page rendering it.
 export function formatDateTime(iso: string, locale: Locale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(INTL_TAG[locale], {
     dateStyle: 'long',
     timeStyle: 'short',
-  }).format(new Date(iso));
+  }).format(date);
+}
+
+// "A, B, and C" / "A, B et C". Joining with ', ' freezes English punctuation
+// into every language.
+export function formatList(items: string[], locale: Locale): string {
+  return new Intl.ListFormat(INTL_TAG[locale], { style: 'long', type: 'conjunction' }).format(
+    items,
+  );
 }

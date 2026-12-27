@@ -7,7 +7,7 @@ export const legal = {
   privacyLink: 'Confidentialité',
   emailNotSet: '[adresse de contact non renseignée]',
   notConfigured:
-    'Cette page est encore un modèle : l’éditeur du site n’a pas encore renseigné ses informations légales.',
+    'Cette page est encore un modèle : l’éditeur du site n’a pas encore renseigné ses informations légales.',
 
   noticeTitle: 'Mentions légales',
   publisherHeading: 'Éditeur du site',
@@ -36,7 +36,7 @@ export const legal = {
     'Le traitement de vos données est décrit dans notre <privacy>politique de confidentialité</privacy>.',
 
   privacyTitle: 'Politique de confidentialité',
-  privacyUpdated: 'Dernière mise à jour : {{date}}',
+  privacyUpdated: 'Dernière mise à jour : {{date}}',
 
   controllerHeading: 'Responsable du traitement',
   controllerBody:
@@ -64,11 +64,11 @@ export const legal = {
     accountValue:
       'Jusqu’à la suppression de votre compte, que vous pouvez effectuer à tout moment',
     analytics: 'Mesure d’audience',
-    analyticsValue: 'Uniquement des totaux agrégés ; rien n’est rattaché à vous',
+    analyticsValue: 'Uniquement des totaux agrégés ; rien n’est rattaché à vous',
   },
 
   processorsHeading: 'Destinataires',
-  processorsBody: 'Nous faisons appel aux prestataires suivants, qui agissent sur nos instructions :',
+  processorsBody: 'Nous faisons appel aux prestataires suivants, qui agissent sur nos instructions :',
   processor: {
     hosting: 'Hébergement et infrastructure',
     analytics: 'Mesure d’audience',
@@ -76,7 +76,7 @@ export const legal = {
 
   storageHeading: 'Cookies et stockage local',
   storageBody:
-    'Nous n’utilisons aucun cookie publicitaire ni traceur marketing. Sont conservés sur votre appareil votre langue préférée et les jetons nécessaires à votre session pour vous garder connecté. Ils sont strictement nécessaires : aucun consentement n’est requis.',
+    'Nous n’utilisons aucun cookie publicitaire ni traceur marketing. Sont conservés sur votre appareil votre langue préférée et les jetons nécessaires à votre session pour vous garder connecté. Ils sont strictement nécessaires : aucun consentement n’est requis.',
 
   rightsHeading: 'Vos droits',
   rightsBody:

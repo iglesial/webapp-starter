@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import i18n from '../../i18n/config';
+import { DEFAULT_LOCALE } from '../../i18n/locale';
 import { Spinner } from './Spinner';
 
 describe('Spinner', () => {
@@ -30,8 +32,13 @@ describe('Spinner', () => {
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
-  it('has screen reader text', () => {
-    render(<Spinner />);
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+  it('is announced in the language of the page', async () => {
+    try {
+      await i18n.changeLanguage('fr');
+      render(<Spinner />);
+      expect(screen.getByRole('status')).toHaveTextContent('Chargement…');
+    } finally {
+      await i18n.changeLanguage(DEFAULT_LOCALE);
+    }
   });
 });

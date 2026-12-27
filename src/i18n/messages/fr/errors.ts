@@ -3,7 +3,7 @@ export const errors = {
   unknown: 'Une erreur est survenue. Veuillez réessayer.',
   account: {
     ACCOUNT_DELETE_FAILED:
-      'La suppression n’a pas abouti. Veuillez réessayer : l’opération reprend là où elle s’est arrêtée.',
+      'La suppression n’a pas abouti. Veuillez réessayer : l’opération reprend là où elle s’est arrêtée.',
   },
   auth: {
     signIn: {
@@ -14,6 +14,10 @@ export const errors = {
       RATE_LIMITED_TRY_LATER: {
         title: 'Trop de tentatives.',
         body: 'Veuillez patienter un instant avant de réessayer.',
+      },
+      UNSUPPORTED_SIGN_IN_STEP: {
+        title: 'Cette étape de connexion n’est pas encore prise en charge.',
+        body: 'Votre compte demande une étape supplémentaire, comme un code de vérification ou un nouveau mot de passe, que cette application ne gère pas encore. Veuillez nous contacter.',
       },
       default: {
         title: 'Nous n’avons pas pu vous connecter.',
